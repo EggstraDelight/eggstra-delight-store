@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Portal — Eggstra Delight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/shared.css" />
+  <script>
+    (function(){
+      if (localStorage.getItem("ed_theme") === "dark") document.documentElement.classList.add("dark-theme");
+    })();
+  </script>
+</head>
+<body>
+  <!-- Firebase Admin Login Screen -->
+  <div id="adminAuthScreen" class="admin-auth-screen">
+    <div class="admin-auth-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <svg class="brand-logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="#1F4030"/>
+          <path d="M24 9C17.5 9 13 18.8 13 26.8C13 33.4 17.8 38.5 24 38.5C30.2 38.5 35 33.4 35 26.8C35 18.8 30.5 9 24 9Z" fill="#FAF6EE"/>
+          <circle cx="24" cy="27.5" r="6.5" fill="#E09F3E"/>
+        </svg>
+        <div>
+          <div class="brand-title">Eggstra Delight</div>
+          <div class="brand-sub">Owner &amp; Staff Admin Portal</div>
+        </div>
+      </div>
+
+      <p class="tile-muted" style="margin-bottom:16px;">Sign in with your authorized Firebase Email/Password account. Supports <strong>super_admin</strong> and <strong>inventory_admin</strong> RBAC roles.</p>
+
+      <div id="firebaseSetupWarn" class="hidden" style="background:var(--accent-soft);color:var(--accent);padding:11px 13px;border-radius:10px;font-size:0.81rem;margin-bottom:14px;">
+        <strong>Setup needed:</strong> Paste your Firebase Web App credentials in <code>public/firebase-config.js</code> and set <code>FIREBASE_PROJECT_ID</code> in Cloudflare Pages Environment Variables before signing in.
+      </div>
+
+      <form id="adminLoginForm" class="form-grid" style="grid-template-columns:1fr;">
+        <div class="field">
+          <label for="adminEmail">Admin Email</label>
+          <input type="email" id="adminEmail" required placeholder="eggstradelight@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Enter Firebase password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="adminLoginBtn">Sign In to Admin</button>
+      </form>
+      <div id="adminLoginErr" class="pin-result" style="color:var(--danger);margin-top:10px;"></div>
+
+      <div style="margin-top:18px;text-align:center;">
+        <a href="/" class="btn btn-ghost btn-sm">← Back to Storefront</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Portal Shell -->
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 16px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:8px;">
+        <svg style="width:36px;height:36px;flex-shrink:0;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="14" fill="#E09F3E"/>
+          <path d="M24 9C17.5 9 13 18.8 13 26.8C13 33.4 17.8 38.5 24 38.5C30.2 38.5 35 33.4 35 26.8C35 18.8 30.5 9 24 9Z" fill="#FAF6EE"/>
+          <circle cx="24" cy="27.5" r="6.5" fill="#1F4030"/>
+        </svg>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:1.05rem;color:#FFF;">Eggstra Admin</div>
+          <div id="sidebarRoleLabel" style="font-size:0.7rem;color:#FBBF24;font-weight:700;letter-spacing:0.06em;">SUPER ADMIN</div>
+        </div>
+      </div>
+
+      <button type="button" class="admin-nav-item active" data-tab="overview">📊 Overview</button>
+      <button type="button" class="admin-nav-item" data-tab="orders">🧾 Orders &amp; Invoices</button>
+      <button type="button" class="admin-nav-item" data-tab="products">🥚 Products &amp; AI Scan</button>
+      <button type="button" class="admin-nav-item" data-tab="stock">📦 Stock &amp; Harvest</button>
+      <button type="button" class="admin-nav-item" data-tab="batches">🏷️ Farm Batches</button>
+      <button type="button" class="admin-nav-item" data-tab="customers">👥 Customers</button>
+      <button type="button" class="admin-nav-item" data-tab="inquiries">🤝 Wholesale Leads</button>
+      <button type="button" class="admin-nav-item super-only" data-tab="analytics">📈 Sales Analytics</button>
+      <button type="button" class="admin-nav-item" data-tab="usage">☁️ Cloud &amp; AI Limits</button>
+      <button type="button" class="admin-nav-item super-only" data-tab="settings">⚙️ Store Settings</button>
+
+      <div style="margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);display:flex;flex-direction:column;gap:6px;">
+        <a href="/" target="_blank" class="admin-nav-item">🌐 View Storefront</a>
+        <button type="button" class="admin-nav-item" id="adminLogoutBtn">🚪 Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button type="button" class="icon-btn menu-mobile-only" id="mobileSidebarBtn" aria-label="Menu">☰</button>
+          <h2 id="topbarTitle" style="margin:0;font-size:1.2rem;">Dashboard Overview</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="badge badge-brand" id="adminUserChip">admin</span>
+          <button type="button" class="icon-btn" id="adminThemeBtn" title="Toggle Dark/Light Theme">🌙</button>
+          <button type="button" class="btn btn-outline btn-sm" id="adminRefreshBtn">↻ Refresh</button>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- TAB 1: Overview -->
+        <section id="tab-overview" class="tab-pane">
+          <div class="kpi-row" id="ovKpis"></div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Recent Orders</h3>
+              <button type="button" class="btn btn-outline btn-sm" data-jump-tab="orders">Manage All Orders ›</button>
+            </div>
+            <div class="table-card"><table class="data-table"><thead><tr><th>Order</th><th>Customer</th><th>Slot</th><th>Total</th><th>Status</th></tr></thead><tbody id="ovRecentOrders"></tbody></table></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Low-Stock &amp; Out-of-Stock Alerts</h3>
+              <button type="button" class="btn btn-amber btn-sm" data-jump-tab="stock">Adjust Stock ›</button>
+            </div>
+            <div id="ovLowStockBox"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: Orders & Invoices -->
+        <section id="tab-orders" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Orders, GST/FSSAI Invoices &amp; Dispatch</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="search" id="orderSearch" placeholder="Search Order ID, name, mobile, PIN..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:0.84rem;" />
+                <select id="orderStatusFilter" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font-size:0.84rem;">
+                  <option value="all">All Statuses</option>
+                  <option>Processing</option>
+                  <option>Confirmed</option>
+                  <option>Packed Fresh</option>
+                  <option>Out for Delivery</option>
+                  <option>Delivered</option>
+                  <option>Cancelled</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" id="exportOrdersCsvBtn">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Slot &amp; PIN</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="ordersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: Products & AI Scanner -->
+        <section id="tab-products" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Products, Offer Pricing &amp; QR Shelf Labels</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="openAddProductBtn">+ Add New Product (AI Scan)</button>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Pack</th><th>SKU &amp; Category</th><th>Price / Offer</th><th>Stock</th><th>Rating</th><th>Actions</th></tr></thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: Stock & Harvest Ledger -->
+        <section id="tab-stock" class="tab-pane hidden">
+          <div class="kpi-row" id="stockKpis"></div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Current Inventory Levels</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="openStockAdjBtn">+ In / − Out Stock</button>
+                <button type="button" class="btn btn-outline btn-sm" id="exportStockCsvBtn">Export Stock CSV</button>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>SKU</th><th>Pack</th><th>Category</th><th>Stock</th><th>Threshold</th><th>Status</th><th>Quick</th></tr></thead>
+                <tbody id="stockLevelsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head"><h3>Stock Movement Ledger</h3></div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Time</th><th>SKU / Pack</th><th>Change</th><th>Prev → New</th><th>Reason</th><th>Note / Actor</th></tr></thead>
+                <tbody id="stockLogsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: Farm Freshness Batches -->
+        <section id="tab-batches" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Farm Freshness Batch &amp; Expiry Tracker</h3>
+              <button type="button" class="btn btn-primary btn-sm" id="openAddBatchBtn">+ Log Freshness Batch</button>
+            </div>
+            <p class="tile-muted">Assign laying date, pack date, flock origin, and best-before expiry to orders or trays. Customers verify via QR on invoices (<code>/?batch=ORDER_ID</code>).</p>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Batch Code</th><th>Order / SKU</th><th>Flock &amp; Pack</th><th>Laid / Packed</th><th>Best Before</th><th>Action</th></tr></thead>
+                <tbody id="batchesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: Customers -->
+        <section id="tab-customers" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head"><h3>Registered Customers Directory</h3></div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Mobile ID</th><th>Email</th><th>City / PIN</th><th>Orders</th><th>Total Spend</th></tr></thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: Wholesale Inquiries -->
+        <section id="tab-inquiries" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head"><h3>Wholesale &amp; B2B Leads</h3></div>
+            <div class="table-card">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>Business</th><th>Contact</th><th>Volume</th><th>Location &amp; Notes</th><th>Status</th></tr></thead>
+                <tbody id="inquiriesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: Sales Analytics (Super Admin Only) -->
+        <section id="tab-analytics" class="tab-pane hidden">
+          <div class="kpi-row" id="analyticsKpis"></div>
+          <div class="charts-grid">
+            <div class="panel-card"><h3>14-Day Daily Revenue (₹)</h3><div class="chart-box"><canvas id="chartDailyRev"></canvas></div></div>
+            <div class="panel-card"><h3>6-Month Monthly Revenue (₹)</h3><div class="chart-box"><canvas id="chartMonthlyRev"></canvas></div></div>
+            <div class="panel-card"><h3>Revenue by Category (₹)</h3><div class="chart-box"><canvas id="chartTopCats"></canvas></div></div>
+            <div class="panel-card"><h3>Top Selling Packs (Qty)</h3><div class="chart-box"><canvas id="chartTopProds"></canvas></div></div>
+          </div>
+          <div class="charts-grid">
+            <div class="panel-card"><h3>Low-Stock Reorder Alerts</h3><div id="analyticsLowStock"></div></div>
+            <div class="panel-card"><h3>Most-Asked "Ask AI" Queries</h3><div id="analyticsAiQueries"></div></div>
+          </div>
+        </section>
+
+        <!-- TAB 9: Cloud, D1 & AI Usage Monitor -->
+        <section id="tab-usage" class="tab-pane hidden">
+          <div class="kpi-row" id="usageKpis"></div>
+          <div class="charts-grid">
+            <div class="panel-card" id="usageGeminiCard"></div>
+            <div class="panel-card" id="usageBrevoCard"></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Cloudflare D1 Storage &amp; Table Breakdown</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener" class="btn btn-outline btn-xs">AI Studio Rate Limits ↗</a>
+                <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener" class="btn btn-outline btn-xs">AI Studio Usage ↗</a>
+              </div>
+            </div>
+            <div id="usageD1Summary"></div>
+            <div class="table-card" style="margin-top:12px;">
+              <table class="data-table"><thead><tr><th>Table</th><th>Rows</th><th>Est. Size (KB)</th></tr></thead><tbody id="usageD1Tables"></tbody></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 10: Store Settings & Admin RBAC (Super Admin Only) -->
+        <section id="tab-settings" class="tab-pane hidden">
+          <div class="panel-card">
+            <div class="panel-head"><h3>Storefront, Domain, Compliance &amp; Review Settings</h3></div>
+            <form id="settingsForm" class="form-grid">
+              <div class="field"><label>Store Name</label><input type="text" id="stName" /></div>
+              <div class="field"><label>Store Email</label><input type="email" id="stEmail" /></div>
+              <div class="field"><label>WhatsApp Number (91 prefix, no +)</label><input type="text" id="stWhatsapp" placeholder="919876543210" /></div>
+              <div class="field"><label>Custom Domain (optional)</label><input type="text" id="stDomain" placeholder="https://eggstradelight.in" /></div>
+              <div class="field full"><label>Farm / Retail Address</label><input type="text" id="stAddress" /></div>
+              <div class="field"><label>FSSAI Registration No</label><input type="text" id="stFssai" /></div>
+              <div class="field"><label>FSSAI Validity</label><input type="text" id="stFssaiValid" /></div>
+              <div class="field"><label>GSTIN (Optional — leave blank if Exempt)</label><input type="text" id="stGstNo" /></div>
+              <div class="field"><label>GST Rate % (0 for natural shell eggs)</label><input type="number" step="0.5" min="0" id="stGstRate" /></div>
+              <div class="field"><label>Free Delivery Threshold (₹)</label><input type="number" min="0" id="stFreeThresh" /></div>
+              <div class="field"><label>Standard Local Delivery Fee (₹)</label><input type="number" min="0" id="stFee" /></div>
+              <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="stCollectReviews" /> Collect Customer Reviews</label></div>
+              <div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="stShowReviews" /> Show Live Ratings on Storefront</label></div>
+              <div class="field full"><label>Serviceable PIN Code Zones (JSON)</label><textarea id="stZones" rows="5" style="font-family:monospace;font-size:0.78rem;"></textarea></div>
+              <div class="field full"><button type="submit" class="btn btn-primary">Save All Settings</button></div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head"><h3>Admin Role-Based Access Control (RBAC)</h3></div>
+            <form id="addAdminForm" class="form-grid" style="margin-bottom:14px;">
+              <div class="field"><label>Firebase User Email *</label><input type="email" id="newAdminEmail" required placeholder="staff@eggstradelight.in" /></div>
+              <div class="field"><label>Name</label><input type="text" id="newAdminName" placeholder="Staff Name" /></div>
+              <div class="field"><label>Role</label><select id="newAdminRole"><option value="inventory_admin">inventory_admin (Ops &amp; Stock)</option><option value="super_admin">super_admin (Full Access)</option></select></div>
+              <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-amber">Grant Admin Access</button></div>
+            </form>
+            <div class="table-card">
+              <table class="data-table"><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Code</th><th>Action</th></tr></thead><tbody id="adminsTableBody"></tbody></table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Product Modal (with Multi-Image Gemini Vision AI Scanner) -->
+  <div class="backdrop" id="prodFormModal">
+    <div class="modal-box lg">
+      <div class="modal-head">
+        <h3 id="prodFormTitle">Add New Product</h3>
+        <button type="button" class="close-x" data-close="prodFormModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Multi-Image AI Scanner Bar -->
+        <div style="background:var(--bg-muted);border:1px dashed var(--accent);border-radius:12px;padding:14px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>✨ Multi-Image AI Product Scanner (1–5 Photos)</strong>
+              <div style="font-size:0.78rem;color:var(--text-muted);">Combine front carton, nutrition label, MRP sticker &amp; invoice in a single free Gemini Vision scan.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-amber btn-sm" style="cursor:pointer;">📷 Camera<input type="file" id="scanCameraInput" accept="image/*" capture="environment" class="hidden" /></label>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">Upload (1–5)<input type="file" id="scanFilesInput" accept="image/*" multiple class="hidden" /></label>
+              <button type="button" class="btn btn-primary btn-sm" id="runAiScanBtn">Scan with AI</button>
+            </div>
+          </div>
+          <div class="thumb-grid" id="scanThumbGrid"></div>
+          <div id="aiScanStatus" class="pin-result"></div>
+        </div>
+
+        <form id="productForm" class="form-grid">
+          <input type="hidden" id="pfProdId" />
+          <div class="field"><label>Product Title *</label><input type="text" id="pfTitle" required /></div>
+          <div class="field"><label>SKU (leave blank to auto-gen)</label><input type="text" id="pfSku" placeholder="ED-DAY-0012" /></div>
+          <div class="field"><label>Category *</label>
+            <select id="pfCategory">
+              <option>Daily Packs</option>
+              <option>Farm Trays</option>
+              <option>Subscriptions</option>
+              <option>Specialty</option>
+            </select>
+          </div>
+          <div class="field"><label>Pack Size *</label><input type="text" id="pfPackSize" placeholder="Pack of 12 Eggs" required /></div>
+          <div class="field"><label>Egg Count *</label><input type="number" id="pfEggCount" min="1" value="12" required /></div>
+          <div class="field"><label>HSN Code</label><input type="text" id="pfHsn" value="0407" /></div>
+          <div class="field"><label>Regular Price / MRP (₹) *</label><input type="number" id="pfPrice" min="1" step="0.5" required /></div>
+          <div class="field"><label>Offer Price (₹, optional)</label><input type="number" id="pfOfferPrice" min="0" step="0.5" placeholder="Shows % OFF badge" /></div>
+          <div class="field"><label>Stock Qty *</label><input type="number" id="pfStock" min="0" value="20" required /></div>
+          <div class="field"><label>Low-Stock Threshold</label><input type="number" id="pfLowThresh" min="1" value="10" /></div>
+          <div class="field"><label>Badge Text (optional)</label><input type="text" id="pfBadge" placeholder="Most Popular" /></div>
+          <div class="field"><label>Brand</label><input type="text" id="pfBrand" value="Eggstra Delight" /></div>
+          <div class="field full"><label>Description</label><textarea id="pfDesc" rows="2"></textarea></div>
+          <div class="field full"><label>Highlights (one per line)</label><textarea id="pfHighlights" rows="3" placeholder="Free-range pasture raised&#10;Zero antibiotics"></textarea></div>
+          <div class="field full"><label>Specifications (JSON object)</label><textarea id="pfSpecs" rows="3" style="font-family:monospace;font-size:0.78rem;">{"Breed":"Native Naatu Kozhi"}</textarea></div>
+          <div class="field"><label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="pfActive" checked /> Visible on Storefront</label></div>
+          <div class="field full"><button type="submit" class="btn btn-primary btn-block">Save Product</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Adjustment Modal -->
+  <div class="backdrop" id="stockAdjModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>+ In / − Out Stock Adjustment</h3><button type="button" class="close-x" data-close="stockAdjModal">&times;</button></div>
+      <div class="modal-body">
+        <form id="stockAdjForm" class="form-grid">
+          <div class="field full"><label>Product *</label><select id="saProduct" required></select></div>
+          <div class="field"><label>Action *</label><select id="saDir"><option value="1">+ Stock In (Harvest / Restock)</option><option value="-1">− Stock Out (Breakage / Direct Sale)</option></select></div>
+          <div class="field"><label>Quantity *</label><input type="number" id="saQty" min="1" required /></div>
+          <div class="field full"><label>Reason *</label>
+            <select id="saReason">
+              <option>Morning Harvest In</option>
+              <option>Restock</option>
+              <option>Breakage / Spoilage</option>
+              <option>Offline / Farm Gate Sale</option>
+              <option>Wholesale Dispatch</option>
+              <option>Manual Audit Correction</option>
+            </select>
+          </div>
+          <div class="field full"><label>Note (optional)</label><input type="text" id="saNote" placeholder="e.g. Flock B morning batch" /></div>
+          <div class="field full"><button type="submit" class="btn btn-primary btn-block">Apply Stock Movement</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Freshness Modal -->
+  <div class="backdrop" id="batchFormModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Log Freshness Batch</h3><button type="button" class="close-x" data-close="batchFormModal">&times;</button></div>
+      <div class="modal-body">
+        <form id="batchForm" class="form-grid">
+          <div class="field"><label>Batch Code *</label><input type="text" id="bfCode" required placeholder="B-2026-1222-A" /></div>
+          <div class="field"><label>Linked Order ID (optional)</label><input type="text" id="bfOrderId" placeholder="ED-2026-..." /></div>
+          <div class="field"><label>Pack / Product *</label><input type="text" id="bfProductTitle" required placeholder="Country Hen Eggs — Family Pack" /></div>
+          <div class="field"><label>Flock / Coop Name</label><input type="text" id="bfFlock" value="Free-Range Pasture Flock A" /></div>
+          <div class="field"><label>Customer Mobile (optional)</label><input type="tel" id="bfMobile" maxlength="10" /></div>
+          <div class="field"><label>Shelf Life (days)</label><input type="number" id="bfShelfDays" value="14" min="1" /></div>
+          <div class="field"><label>Laying Date *</label><input type="date" id="bfLayDate" required /></div>
+          <div class="field"><label>Pack Date *</label><input type="date" id="bfPackDate" required /></div>
+          <div class="field full"><label>Notes</label><input type="text" id="bfNotes" placeholder="Candled & dry-cleaned; chilled storage extends to 21 days" /></div>
+          <div class="field full"><button type="submit" class="btn btn-primary btn-block">Save Batch Record</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable QR Shelf / Carton Label Modal -->
+  <div class="backdrop" id="qrLabelModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Printable QR Shelf / Carton Label</h3><button type="button" class="close-x" data-close="qrLabelModal">&times;</button></div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="qrLabelPrintArea" style="display:inline-block;border:2px dashed #1F4030;border-radius:14px;padding:20px 26px;background:#FFF;color:#111;">
+          <div style="font-weight:800;font-size:1.1rem;color:#1F4030;">Eggstra Delight</div>
+          <div id="qlTitle" style="font-weight:700;margin:4px 0;"></div>
+          <div id="qlPrice" style="color:#D97706;font-weight:800;margin-bottom:10px;"></div>
+          <div id="qlQrBox" style="display:inline-block;"></div>
+          <div id="qlSku" style="font-family:monospace;font-size:0.86rem;margin-top:8px;"></div>
+          <div style="font-size:0.7rem;color:#555;margin-top:3px;">FSSAI: 22425062000247</div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+          <a id="qlDownloadBtn" class="btn btn-outline btn-sm" download="QR-Label.png">Download PNG</a>
+          <button type="button" class="btn btn-primary btn-sm" id="qlPrintBtn">Print Label</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

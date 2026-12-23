@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eggstra Delight — Free-Range Country Hen Eggs</title>
+  <meta name="description" content="Order 100% natural, free-range country hen (Naatu Kozhi) eggs directly from Eggstra Delight in Modakurichi, Erode & Coimbatore. FSSAI registered." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/shared.css" />
+  <script>
+    (function(){
+      if (localStorage.getItem("ed_theme") === "dark") document.documentElement.classList.add("dark-theme");
+    })();
+  </script>
+</head>
+<body>
+  <div class="trust-strip">
+    <span>FSSAI Reg: <strong id="stripFssai">22425062000247</strong></span>
+    <span>•</span>
+    <span>100% Free-Range Naatu Kozhi Eggs</span>
+    <span>•</span>
+    <span>Free Local Delivery Above <strong id="stripFreeThresh">₹300</strong></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand-wrap" aria-label="Eggstra Delight Home">
+        <svg class="brand-logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="48" height="48" rx="14" fill="#1F4030"/>
+          <path d="M24 9C17.5 9 13 18.8 13 26.8C13 33.4 17.8 38.5 24 38.5C30.2 38.5 35 33.4 35 26.8C35 18.8 30.5 9 24 9Z" fill="#FAF6EE"/>
+          <circle cx="24" cy="27.5" r="6.5" fill="#E09F3E"/>
+          <circle cx="22" cy="25.5" r="2" fill="#FFF7E6" fill-opacity="0.88"/>
+        </svg>
+        <div>
+          <div class="brand-title">Eggstra Delight</div>
+          <div class="brand-sub">Free-Range Country Eggs</div>
+        </div>
+      </a>
+
+      <div class="header-search">
+        <input type="search" id="searchInput" placeholder="Search packs, trays, Kadaknath, SKU..." aria-label="Search egg packs" />
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openQrScannerBtn" title="Scan Pack QR Code" aria-label="Scan QR">📷</button>
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">🌙</button>
+        <button type="button" class="btn btn-outline btn-sm" id="headerAccountBtn">Sign In</button>
+        <button type="button" class="btn btn-ghost btn-sm hidden" id="headerLogoutBtn">Logout</button>
+        <button type="button" class="cart-pill" id="openCartBtn" aria-label="Open Basket">
+          <span>🛒</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Bento Hero Section -->
+    <section class="bento-hero" id="introView">
+      <div class="bento-grid">
+        <div class="bento-card bento-main">
+          <div>
+            <span class="badge badge-amber">Fresh Morning Harvest • Erode &amp; Coimbatore</span>
+            <h1 class="gradient-title">Farm-Fresh Free-Range Country Eggs, Delivered Daily.</h1>
+            <p>Pasture-raised native Naatu Kozhi hens foraging naturally on greens, herbs, and grains—producing rich golden-amber yolks with zero routine antibiotics or hormones.</p>
+          </div>
+          <div class="hero-cta-group">
+            <a href="#shop" class="btn btn-primary btn-lg">Shop Fresh Packs</a>
+            <button type="button" class="btn btn-outline btn-lg" id="introCustomerLoginBtn">Sign In with Mobile ID</button>
+            <button type="button" class="btn btn-ghost" id="openWholesaleBtn">Bulk / Cafe Supply</button>
+            <button type="button" class="btn btn-ghost" id="openBatchLookupBtn">Verify Batch QR</button>
+          </div>
+        </div>
+
+        <div class="bento-side">
+          <div class="mini-tile accent-tile">
+            <div class="tile-kicker">Direct From Modakurichi Farm</div>
+            <h3>Erode &amp; Coimbatore Express</h3>
+            <p class="tile-muted">FSSAI Registered (22425062000247). Hand-graded daily in cushioned eco pulp cartons.</p>
+            <button type="button" class="btn btn-amber btn-sm btn-block" id="cardCustomerLoginBtn">Sign In with Mobile ID ›</button>
+          </div>
+
+          <div class="mini-tile">
+            <div class="tile-kicker">Smart PIN Checker</div>
+            <h3>Check Delivery Speed &amp; COD</h3>
+            <form id="pinForm" class="pin-inline-form">
+              <input type="text" id="pinInput" maxlength="6" inputmode="numeric" placeholder="e.g. 638104 or 641004" aria-label="PIN code" />
+              <button type="submit" class="btn btn-primary btn-sm">Check</button>
+            </form>
+            <div class="pin-result" id="pinResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Column Quick Category Bento Strip -->
+      <div class="cat-strip" id="quickCatStrip">
+        <button type="button" class="cat-tile active" data-cat="all">
+          <div class="cat-icon">🥚</div>
+          <div><strong>All Farm Packs</strong><span>Fresh daily harvest</span></div>
+        </button>
+        <button type="button" class="cat-tile" data-cat="Daily Packs">
+          <div class="cat-icon">🧺</div>
+          <div><strong>Daily Packs</strong><span>6 &amp; 12 egg cartons</span></div>
+        </button>
+        <button type="button" class="cat-tile" data-cat="Farm Trays">
+          <div class="cat-icon">📦</div>
+          <div><strong>Farm Trays &amp; Combos</strong><span>24 &amp; 30 egg value</span></div>
+        </button>
+        <button type="button" class="cat-tile" data-cat="Specialty">
+          <div class="cat-icon">🌿</div>
+          <div><strong>Kadaknath &amp; Subs</strong><span>Rare breeds &amp; weekly</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Product Catalog -->
+    <section class="section" id="shop">
+      <div class="section-head">
+        <div>
+          <span class="badge badge-brand">Live D1 Storefront</span>
+          <h2>Shop Farm-Fresh Country Eggs</h2>
+        </div>
+        <div class="filter-pills" id="categoryPills">
+          <button type="button" class="filter-pill active" data-cat="all">All</button>
+          <button type="button" class="filter-pill" data-cat="Daily Packs">Daily Packs</button>
+          <button type="button" class="filter-pill" data-cat="Farm Trays">Farm Trays</button>
+          <button type="button" class="filter-pill" data-cat="Subscriptions">Subscriptions</button>
+          <button type="button" class="filter-pill" data-cat="Specialty">Specialty</button>
+        </div>
+      </div>
+      <div class="product-grid" id="productGrid">
+        <div class="mini-tile">Loading fresh farm inventory...</div>
+      </div>
+    </section>
+
+    <!-- Why Country Eggs -->
+    <section class="section" id="why-country">
+      <div class="section-head">
+        <h2>Why Free-Range Country Eggs?</h2>
+      </div>
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Quality Metric</th>
+              <th>Eggstra Delight Naatu Kozhi</th>
+              <th>Commercial Cage Eggs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Hen Environment</td><td><strong>Open-range sunlight &amp; natural foraging</strong></td><td>Confined battery cages</td></tr>
+            <tr><td>Feed &amp; Diet</td><td><strong>Grains, greens, herbs &amp; natural insects</strong></td><td>Synthetic commercial feed</td></tr>
+            <tr><td>Yolk &amp; Flavor</td><td><strong>Deep golden-amber, rich traditional taste</strong></td><td>Pale yellow, mild aroma</td></tr>
+            <tr><td>Antibiotics</td><td><strong>Zero routine antibiotics or hormones</strong></td><td>Often preventatively medicated</td></tr>
+            <tr><td>Batch Traceability</td><td><strong>QR-verified laying &amp; pack dates per batch</strong></td><td>Untraced bulk cold storage</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Order Tracking -->
+    <section class="section" id="track-order">
+      <div class="bento-card">
+        <div class="panel-head">
+          <div>
+            <span class="badge badge-amber">Live Dispatch Tracking</span>
+            <h2 class="display-font" style="margin:6px 0 0;">Track Your Order</h2>
+          </div>
+          <form id="trackForm" class="pin-inline-form" style="min-width:min(420px,100%);">
+            <input type="text" id="trackInput" placeholder="Order ID (ED-2026-...) or 10-digit Mobile" required />
+            <button type="submit" class="btn btn-amber">Track</button>
+          </form>
+        </div>
+        <div id="trackResults"></div>
+      </div>
+    </section>
+
+    <!-- 4-Step Farm Timeline -->
+    <section class="section">
+      <div class="section-head"><h2>From Nest to Kitchen in 4 Steps</h2></div>
+      <div class="steps-row">
+        <div class="step-tile"><div class="step-num">01</div><strong>Morning Harvest</strong><p class="tile-muted">Collected every dawn from free-range hens in Aluthupalayam, Modakurichi.</p></div>
+        <div class="step-tile"><div class="step-num">02</div><strong>Candle &amp; Grade</strong><p class="tile-muted">Visually candled and dry-cleaned to keep the natural protective bloom intact.</p></div>
+        <div class="step-tile"><div class="step-num">03</div><strong>Batch Stamp &amp; QR</strong><p class="tile-muted">Packed in eco pulp cartons with FSSAI seal, pack date, and freshness QR code.</p></div>
+        <div class="step-tile"><div class="step-num">04</div><strong>Slot Delivery</strong><p class="tile-muted">Delivered gently in morning or evening slots across Erode &amp; Coimbatore.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="display-font" style="font-size:1.4rem;color:#FFF;margin-bottom:8px;">Eggstra Delight</div>
+          <p style="font-size:0.86rem;margin:0 0 12px;">100% Free-Range Country Hen Eggs delivered farm-direct across Tamil Nadu.</p>
+          <span class="badge badge-amber" style="background:rgba(224,159,62,0.18);color:#FEF3C7;">FSSAI Reg: 22425062000247 • Valid till 22 May 2027</span>
+        </div>
+        <div>
+          <h4 style="color:#FFF;margin:0 0 10px;">Quick Links</h4>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.86rem;">
+            <a href="#shop">Shop Packs</a>
+            <a href="#track-order">Track Order</a>
+            <a href="/admin">Owner Admin Portal</a>
+            <button type="button" class="btn-ghost" style="width:fit-content;color:#FEF3C7;border-color:rgba(255,255,255,0.22);" id="footerWholesaleBtn">Wholesale Inquiry</button>
+          </div>
+        </div>
+        <div>
+          <h4 style="color:#FFF;margin:0 0 10px;">Farm &amp; Contact</h4>
+          <p style="font-size:0.86rem;margin:0 0 6px;" id="footerAddress">11/A, Gandhi Street, Aluthupalayam, Modakurichi, Erode, Tamil Nadu – 638104</p>
+          <p style="font-size:0.86rem;margin:0;">Email: <a href="mailto:eggstradelight@gmail.com" style="color:#FBBF24;">eggstradelight@gmail.com</a></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="yearNow">2026</span> Eggstra Delight. All rights reserved.</span>
+        <span>Cloudflare Pages + D1 • Firebase Auth • Brevo • Gemini AI</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Ask AI Assistant -->
+  <button type="button" class="ask-ai-fab" id="askAiFab" aria-label="Ask AI Shopping Assistant">
+    ✨ Ask AI
+  </button>
+  <div class="ask-ai-drawer hidden" id="askAiDrawer" role="dialog" aria-label="Eggstra Delight AI Assistant">
+    <div class="ai-head">
+      <div><strong>Ask Eggstra Delight AI</strong><div style="font-size:0.72rem;opacity:0.85;">Live prices, delivery &amp; egg picks</div></div>
+      <button type="button" class="close-x" style="color:#FFF;" id="closeAiBtn">&times;</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot">Hi! Ask me about egg pack prices, Kadaknath availability, weekly subscriptions, or delivery to your PIN code.</div>
+    </div>
+    <div class="ai-chips">
+      <button type="button" class="ai-chip" data-ai-q="Which pack gives best value per egg?">Best value pack</button>
+      <button type="button" class="ai-chip" data-ai-q="Do you deliver to 641004 Peelamedu?">Peelamedu delivery</button>
+      <button type="button" class="ai-chip" data-ai-q="Is Kadaknath available right now?">Kadaknath stock</button>
+    </div>
+    <form class="ai-input-row" id="aiForm">
+      <input type="text" id="aiInput" placeholder="Ask anything about our eggs..." required />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div class="backdrop" id="cartBackdrop" style="justify-content:flex-end;padding:0;"></div>
+  <aside class="drawer-right" id="cartDrawer" aria-label="Shopping Basket">
+    <div class="modal-head">
+      <h3>Your Egg Basket</h3>
+      <button type="button" class="close-x" id="closeCartBtn">&times;</button>
+    </div>
+    <div id="freeShipBanner" style="background:var(--accent-soft);color:var(--accent);font-size:0.82rem;font-weight:700;padding:8px 16px;text-align:center;"></div>
+    <div class="modal-body" style="flex:1;" id="cartItemsBody"></div>
+    <div style="padding:16px 20px;border-top:1px solid var(--border);background:var(--bg-muted);">
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:6px;"><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:0.88rem;margin-bottom:8px;"><span>Delivery</span><strong id="cartDelivery">₹0</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:1.08rem;border-top:1px solid var(--border);padding-top:8px;margin-bottom:12px;"><span>Total</span><strong id="cartTotal">₹0</strong></div>
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="goCheckoutBtn" disabled>Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div class="backdrop" id="productModal">
+    <div class="modal-box lg">
+      <div class="modal-head">
+        <h3 id="pmTitle">Product Details</h3>
+        <button type="button" class="close-x" data-close="productModal">&times;</button>
+      </div>
+      <div class="modal-body" id="pmBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="backdrop" id="checkoutModal">
+    <div class="modal-box lg">
+      <div class="modal-head">
+        <h3>Complete Your Order</h3>
+        <button type="button" class="close-x" data-close="checkoutModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="checkoutForm" class="form-grid">
+          <div class="field"><label>Full Name *</label><input type="text" id="coName" required /></div>
+          <div class="field"><label>Mobile / WhatsApp *</label><input type="tel" id="coMobile" maxlength="10" pattern="[0-9]{10}" required /></div>
+          <div class="field"><label>Email (for order receipt)</label><input type="email" id="coEmail" /></div>
+          <div class="field"><label>Delivery PIN Code *</label><input type="text" id="coPin" maxlength="6" pattern="[0-9]{6}" required /></div>
+          <div class="field full"><label>Delivery Address *</label><textarea id="coAddress" rows="2" required placeholder="Door No, Street, Apartment / Landmark"></textarea></div>
+          <div class="field"><label>City / Area</label><input type="text" id="coCity" placeholder="Modakurichi / Erode / Coimbatore" /></div>
+          <div class="field"><label>Delivery Slot *</label>
+            <select id="coSlot">
+              <option value="Morning (6:30 AM - 9:30 AM)">Morning (6:30 AM - 9:30 AM)</option>
+              <option value="Evening (4:30 PM - 7:30 PM)">Evening (4:30 PM - 7:30 PM)</option>
+            </select>
+          </div>
+          <div class="field"><label>Payment Method *</label>
+            <select id="coPayment">
+              <option value="UPI on Delivery">UPI on Delivery (GPay / PhonePe)</option>
+              <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+              <option value="Prepay via UPI">Prepay via UPI</option>
+            </select>
+          </div>
+          <div class="field"><label>Delivery Notes</label><input type="text" id="coNotes" placeholder="Leave at gate / call on arrival" /></div>
+          <div class="field full" id="coSummaryBox" style="background:var(--bg-muted);padding:12px;border-radius:10px;font-size:0.86rem;"></div>
+          <div class="field full"><button type="submit" class="btn btn-primary btn-lg btn-block" id="coSubmitBtn">Place Order</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Success Modal -->
+  <div class="backdrop" id="orderSuccessModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Order Confirmed!</h3><button type="button" class="close-x" data-close="orderSuccessModal">&times;</button></div>
+      <div class="modal-body" id="orderSuccessBody"></div>
+    </div>
+  </div>
+
+  <!-- QR Scanner Modal -->
+  <div class="backdrop" id="qrScannerModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Scan Pack QR Code</h3><button type="button" class="close-x" data-close="qrScannerModal">&times;</button></div>
+      <div class="modal-body">
+        <div id="qrReaderBox" style="width:100%;border-radius:12px;overflow:hidden;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="startCameraScanBtn">Start Camera Scan</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            Upload QR Image <input type="file" id="qrFileInput" accept="image/*" class="hidden" />
+          </label>
+        </div>
+        <form id="qrManualForm" class="pin-inline-form">
+          <input type="text" id="qrManualInput" placeholder="Or enter SKU manually (e.g. ED-DAY-0012)" />
+          <button type="submit" class="btn btn-amber btn-sm">Find</button>
+        </form>
+        <div id="qrScanStatus" class="pin-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Freshness Verification Modal -->
+  <div class="backdrop" id="batchModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Freshness Batch Verification</h3><button type="button" class="close-x" data-close="batchModal">&times;</button></div>
+      <div class="modal-body">
+        <form id="batchLookupForm" class="pin-inline-form" style="margin-bottom:14px;">
+          <input type="text" id="batchLookupInput" placeholder="Order ID (ED-2026-...) or Batch Code" required />
+          <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+        </form>
+        <div id="batchLookupResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Auth / Profile / My Orders Modal -->
+  <div class="backdrop" id="customerModal">
+    <div class="modal-box lg">
+      <div class="modal-head">
+        <h3 id="customerModalTitle">Customer Account</h3>
+        <button type="button" class="close-x" data-close="customerModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Logged Out View -->
+        <div id="custAuthView">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-auth-tab="login">Sign In (Mobile)</button>
+            <button type="button" class="auth-tab" data-auth-tab="signup">Sign Up (Email OTP)</button>
+            <button type="button" class="auth-tab" data-auth-tab="reset">Reset Password</button>
+          </div>
+
+          <form id="custLoginForm" class="form-grid">
+            <div class="field full"><label>Mobile Number *</label><input type="tel" id="loginMobile" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit mobile number" /></div>
+            <div class="field full"><label>Password *</label><input type="password" id="loginPassword" required placeholder="Your account password" /></div>
+            <div class="field full"><button type="submit" class="btn btn-primary btn-block">Sign In</button></div>
+          </form>
+
+          <form id="custSignupForm" class="form-grid hidden">
+            <div class="field"><label>Full Name *</label><input type="text" id="suName" required /></div>
+            <div class="field"><label>Mobile Number *</label><input type="tel" id="suMobile" maxlength="10" pattern="[0-9]{10}" required /></div>
+            <div class="field full"><label>Email Address *</label>
+              <div class="pin-inline-form">
+                <input type="email" id="suEmail" required placeholder="Used for OTP verification" />
+                <button type="button" class="btn btn-amber btn-sm" id="suSendOtpBtn">Send OTP</button>
+              </div>
+            </div>
+            <div class="field"><label>6-Digit Email OTP *</label><input type="text" id="suOtp" maxlength="6" inputmode="numeric" required /></div>
+            <div class="field"><label>Password (6+ chars) *</label><input type="password" id="suPassword" minlength="6" required /></div>
+            <div class="field"><label>City</label><input type="text" id="suCity" placeholder="Erode / Coimbatore" /></div>
+            <div class="field"><label>PIN Code</label><input type="text" id="suPin" maxlength="6" /></div>
+            <div class="field full"><button type="submit" class="btn btn-primary btn-block">Create Account</button></div>
+          </form>
+
+          <form id="custResetForm" class="form-grid hidden">
+            <div class="field full"><label>Registered Email *</label>
+              <div class="pin-inline-form">
+                <input type="email" id="rsEmail" required />
+                <button type="button" class="btn btn-amber btn-sm" id="rsSendOtpBtn">Send OTP</button>
+              </div>
+            </div>
+            <div class="field"><label>6-Digit Email OTP *</label><input type="text" id="rsOtp" maxlength="6" required /></div>
+            <div class="field"><label>New Password *</label><input type="password" id="rsPassword" minlength="6" required /></div>
+            <div class="field full"><button type="submit" class="btn btn-primary btn-block">Update Password</button></div>
+          </form>
+          <div id="custAuthMsg" class="pin-result" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- Logged In View -->
+        <div id="custProfileView" class="hidden">
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-acct-tab="orders">My Orders</button>
+            <button type="button" class="auth-tab" data-acct-tab="profile">Edit Profile</button>
+          </div>
+          <div id="acctOrdersPane"></div>
+          <form id="acctProfilePane" class="form-grid hidden">
+            <div class="field"><label>Full Name *</label><input type="text" id="pfName" required /></div>
+            <div class="field"><label>Mobile (ID)</label><input type="text" id="pfMobile" disabled /></div>
+            <div class="field"><label>Email</label><input type="email" id="pfEmail" /></div>
+            <div class="field"><label>City</label><input type="text" id="pfCity" /></div>
+            <div class="field"><label>PIN Code</label><input type="text" id="pfPin" maxlength="6" /></div>
+            <div class="field full"><label>Saved Address</label><textarea id="pfAddress" rows="2"></textarea></div>
+            <div class="field full"><button type="submit" class="btn btn-primary">Save Changes</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wholesale Inquiry Modal -->
+  <div class="backdrop" id="wholesaleModal">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Bulk &amp; Wholesale Inquiry</h3><button type="button" class="close-x" data-close="wholesaleModal">&times;</button></div>
+      <div class="modal-body">
+        <form id="wholesaleForm" class="form-grid">
+          <div class="field"><label>Business / Community *</label><input type="text" id="wsBusiness" required /></div>
+          <div class="field"><label>Contact Name *</label><input type="text" id="wsContact" required /></div>
+          <div class="field"><label>Phone / WhatsApp *</label><input type="tel" id="wsPhone" maxlength="10" pattern="[0-9]{10}" required /></div>
+          <div class="field"><label>Weekly Requirement</label>
+            <select id="wsVolume">
+              <option>100 - 300 eggs / week</option>
+              <option>300 - 1,000 eggs / week</option>
+              <option>1,000+ eggs / week</option>
+            </select>
+          </div>
+          <div class="field full"><label>Location / Area *</label><input type="text" id="wsLocation" required /></div>
+          <div class="field full"><label>Notes</label><textarea id="wsMsg" rows="2" placeholder="Preferred pack sizes, delivery days..."></textarea></div>
+          <div class="field full"><button type="submit" class="btn btn-primary btn-block">Submit Inquiry</button></div>
+        </form>
+        <div id="wsFeedback" class="pin-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script type="module" src="/js/storefront.js"></script>
+</body>
+</html>
